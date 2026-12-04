@@ -22,22 +22,25 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35'
 
-      - name: Extract app folder
+      - name: Extract app
         run: |
           unzip -o app.zip -d .
-          ls -la
           test -d app
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Add custom app icon
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          cp myicon.png app/src/main/res/drawable-nodpi/ic_launcher.png
+          sed -i 's/<application /<application android:icon="@drawable\/ic_launcher" android:roundIcon="@drawable\/ic_launcher" /' app/src/main/AndroidManifest.xml
+
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Build APK
         run: gradle assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: TextVault-APK
           path: app/build/outputs/apk/debug/app-debug.apk
